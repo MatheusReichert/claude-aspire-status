@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import { parseSnapshot, pickHost, toCard } from './format'
+import { pickTexts } from './i18n'
 
 const ARGV = [
   'aspire', 'ps', '--follow', '--format', 'json', '--output', 'snapshot',
@@ -14,13 +15,14 @@ const HEIGHT = 4
 const LIFT = 1 // a blank row, clear of a /buddy pet's head
 
 const card = atom({ plugin: 'aspire-status', key: 'card' } as const, null, {
-  shape: 'card-3',
+  shape: 'card-4',
 })
 
 // Holds the login token, so it stays here and out of the session's state.
 let dashboardUrl: string | undefined
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  const texts = pickTexts(options.language, Intl.DateTimeFormat().resolvedOptions().locale)
   let isWatching = false
 
   on('session.start', async ($, e, next) => {
@@ -50,7 +52,7 @@ export const register: Register = on => {
     return (
       <Box width={0}>
         <Box position="absolute" anchor="above" bottom={LIFT} right={0} width={WIDTH} height={HEIGHT}>
-          <Client key="card" module="./card.tsx" props={shown} width={WIDTH} height={HEIGHT} />
+          <Client key="card" module="./card.tsx" props={{ ...shown, texts }} width={WIDTH} height={HEIGHT} />
         </Box>
       </Box>
     )
@@ -62,7 +64,7 @@ export const register: Register = on => {
         // Windows' own way to open a URL in the default browser, no shell in between.
         await $.process.run(['rundll32', 'url.dll,FileProtocolHandler', dashboardUrl])
       } catch {
-        $.ui.toast('Não consegui abrir o dashboard do Aspire')
+        $.ui.toast(texts.openFailed)
       }
     }
     return next(e)
@@ -98,7 +100,7 @@ async function watch($: EngineInterface, cwd: string): Promise<void> {
   dashboardUrl = undefined
   await update($, card, () =>
     hasFailed
-      ? { level: 'offline' as const, title: 'CLI', detail: 'comando aspire falhou', isLink: false }
+      ? { level: 'offline' as const, title: 'CLI', detail: null, isLink: false }
       : null,
   )
   $.clock.after(RETRY_MS, () => start($, cwd))

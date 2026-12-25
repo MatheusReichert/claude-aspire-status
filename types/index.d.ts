@@ -4,7 +4,8 @@ export type Level = 'ok' | 'warning' | 'error' | 'starting' | 'offline'
 export type Card = {
   level: Level
   title: string
-  detail: string
+  /** The dashboard's host and port; null when there is none to show. */
+  detail: string | null
   /** Whether a dashboard is up, for a click to open. */
   isLink: boolean
 }

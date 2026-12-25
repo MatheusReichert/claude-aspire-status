@@ -52,7 +52,7 @@ export function toCard(hosts: AppHost[], cwd: string): Card | null {
   return {
     level: LEVELS[host.health ?? ''] ?? 'starting',
     title: name + more,
-    detail: address ?? 'aguardando dashboard',
+    detail: address ?? null,
     isLink: address !== undefined,
   }
 }

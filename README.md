@@ -38,16 +38,20 @@ Then start your app with `aspire run` or `aspire start`, and the card appears.
 
 ## What it shows
 
-The card's text is in Brazilian Portuguese for now.
-
 | Card | Meaning |
 | --- | --- |
-| <img src="assets/healthy.png" alt="Healthy card"> | **saudável**: every resource is healthy |
-| <img src="assets/warning.png" alt="Warning card"> | **atenção**: Aspire reports a warning |
-| <img src="assets/unhealthy.png" alt="Unhealthy card"> | **com falha**: something is unhealthy |
+| <img src="assets/healthy.png" alt="Healthy card"> | **healthy**: every resource is healthy |
+| <img src="assets/warning.png" alt="Warning card"> | **warning**: Aspire reports a warning |
+| <img src="assets/unhealthy.png" alt="Unhealthy card"> | **unhealthy**: something is unhealthy |
 | <img src="assets/hover.png" alt="Card under the mouse pointer"> | Under the mouse: click to open the dashboard |
 
-It also says **iniciando** while Aspire has no health to report yet, and **offline** when the `aspire` command fails. It tries again every minute.
+It also says **starting** while Aspire has no health to report yet, and **offline** when the `aspire` command fails. It tries again every minute.
+
+## Language
+
+The card speaks **English** and **Brazilian Portuguese**. It follows your system's language and falls back to English. To choose one yourself, set the mod's `language` option to `en` or `pt` when you install it, or later in `/config`.
+
+To add a language, add its texts to `hooks/i18n.ts` and its code to `userConfig` in `.claude-plugin/plugin.json`.
 
 ## Requirements
 
@@ -80,6 +84,7 @@ claude plugin test ./claude-aspire-status       # test it
 | --- | --- |
 | `hooks/register.tsx` | Follows the CLI, places the card, opens the dashboard |
 | `hooks/card.tsx` | Draws the card and hears the mouse |
+| `hooks/i18n.ts` | The card's texts in each language |
 | `hooks/format.ts` | Turns the CLI's JSON into what the card shows |
 
 ---

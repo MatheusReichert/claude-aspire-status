@@ -1,24 +1,26 @@
 import type { ClientModule } from 'claude-code'
 
 import type { Card, Level } from '../types'
+import type { Texts } from './i18n'
 
 // Plain symbols: fancier ones are missing from common terminal fonts, or drawn
 // two cells wide as emoji.
 const LOOK = {
-  ok: { icon: '●', label: 'saudável', color: 'success' },
-  warning: { icon: '▲', label: 'atenção', color: 'warning' },
-  error: { icon: '×', label: 'com falha', color: 'error' },
-  starting: { icon: '○', label: 'iniciando', color: 'inactive' },
-  offline: { icon: '○', label: 'offline', color: 'inactive' },
+  ok: { icon: '●', color: 'success' },
+  warning: { icon: '▲', color: 'warning' },
+  error: { icon: '×', color: 'error' },
+  starting: { icon: '○', color: 'inactive' },
+  offline: { icon: '○', color: 'inactive' },
 } as const satisfies Record<Level, unknown>
 
 // Aspire's purple, light enough to read on the card's fill.
 const BRAND = '#a78bfa'
 
 /** The card itself: a colored bar, the AppHost and its health, the address. */
-const AspireCard: ClientModule<Card, boolean> = (card, surface) => {
+const AspireCard: ClientModule<Card & { texts: Texts }, boolean> = (card, surface) => {
   const { Box, Text } = surface.elements
-  const { icon, label, color } = LOOK[card.level]
+  const { texts } = card
+  const { icon, color } = LOOK[card.level]
   const isHovered = card.isLink && (surface.state ?? false)
   const fill = isHovered ? 'userMessageBackgroundHover' : 'userMessageBackground'
 
@@ -41,7 +43,7 @@ const AspireCard: ClientModule<Card, boolean> = (card, surface) => {
             <Text bold>{card.title}</Text>
           </Text>
           <Box flexShrink={0}>
-            <Text color={color}>{icon} {label}</Text>
+            <Text color={color}>{icon} {texts[card.level]}</Text>
           </Box>
         </Box>
       </Box>
@@ -49,9 +51,9 @@ const AspireCard: ClientModule<Card, boolean> = (card, surface) => {
         <Text color={color} backgroundColor={fill}>▌</Text>
         <Box backgroundColor={fill} flexGrow={1} paddingX={1} gap={1} justifyContent="space-between">
           <Text dimColor={!isHovered} underline={isHovered} wrap="truncate">
-            {card.detail}
+            {card.detail ?? (card.level === 'offline' ? texts.cliFailed : texts.noDashboard)}
           </Text>
-          {card.isLink && <Text dimColor={!isHovered}>{isHovered ? 'abrir →' : '→'}</Text>}
+          {card.isLink && <Text dimColor={!isHovered}>{isHovered ? `${texts.open} →` : '→'}</Text>}
         </Box>
       </Box>
       <Text color={fill}>{'▀'.repeat(surface.columns)}</Text>

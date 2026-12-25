@@ -2,6 +2,7 @@ import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
 import { parseSnapshot, toCard } from './format'
+import { pickTexts } from './i18n'
 
 const shop = {
   appHostPath: 'C:\\dev\\shop\\src\\Shop.AppHost\\Shop.AppHost.csproj',
@@ -22,7 +23,7 @@ test('makes a card of each state without the token', () => {
   expect(toCard([shop], 'C:\\x')).toEqual({ level: 'ok', title: 'Shop', detail: 'localhost:15180', isLink: true })
   expect(toCard([{ ...shop, health: 'warning' }], 'C:\\x')?.level).toBe('warning')
   expect(toCard([{ ...shop, health: 'unhealthy' }], 'C:\\x')?.level).toBe('error')
-  expect(toCard([blog], 'C:\\x')).toEqual({ level: 'starting', title: 'blog', detail: 'aguardando dashboard', isLink: false })
+  expect(toCard([blog], 'C:\\x')).toEqual({ level: 'starting', title: 'blog', detail: null, isLink: false })
 })
 
 test("prefers this folder's AppHost", () => {
@@ -35,9 +36,16 @@ test('ignores heartbeats and noise', () => {
   expect(parseSnapshot('oops')).toBe(undefined)
 })
 
+test('speaks the chosen language, else the system one, else English', () => {
+  expect(pickTexts('auto', 'pt-BR').ok).toBe('saudável')
+  expect(pickTexts(undefined, 'en-US').ok).toBe('healthy')
+  expect(pickTexts('auto', 'fr-FR').ok).toBe('healthy')
+  expect(pickTexts('en', 'pt-BR').ok).toBe('healthy')
+})
+
 const RUNS_MS = 10_000
 // The kit waits a moment on the running stream at every step.
-const SLOW = { timeoutMs: 15_000 }
+const SLOW = { timeoutMs: 15_000, options: { language: 'en' } }
 
 /** Stands for the engine and an `aspire ps --follow` that fails after RUNS_MS. */
 function engine(on: On) {
@@ -73,7 +81,7 @@ test('draws what the stream says', SLOW, async ($, on) => {
   await clock.advance(0)
   const ui = await $.ui.mount(CELL)
   expect(await ui.find({ type: 'Text', text: /^Aspire · Shop$/, in: 'card' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /● saudável/, in: 'card' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /● healthy/, in: 'card' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^localhost:15180$/, in: 'card' })).toBeDefined()
   await ui.unmount()
 })
@@ -92,7 +100,7 @@ test('a click opens the dashboard; a small screen gets no card', SLOW, async ($,
   await small.unmount()
 })
 
-test('says so when the CLI fails, then retries', async ($, on) => {
+test('says so when the CLI fails, then retries', { ...SLOW, options: { language: 'pt' } }, async ($, on) => {
   const { clock, seen } = engine(on)
   await $.session.start(START)
   await clock.advance(RUNS_MS)
