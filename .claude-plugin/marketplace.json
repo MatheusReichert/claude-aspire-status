@@ -1,0 +1,5 @@
+{
+  "name": "claude-aspire-status",
+  "owner": { "name": "Matheus Reichert" },
+  "plugins": [{ "name": "aspire-status", "source": "./" }]
+}

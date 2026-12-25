@@ -1,0 +1,10 @@
+{
+  "name": "aspire-status",
+  "version": "0.4.1",
+  "description": "A small card in the corner of Claude Code with your running Aspire AppHost, its health and its dashboard, one click away",
+  "author": { "name": "Matheus Reichert" },
+  "homepage": "https://github.com/MatheusReichert/claude-aspire-status",
+  "repository": "https://github.com/MatheusReichert/claude-aspire-status",
+  "keywords": ["aspire", "dotnet", "apphost", "dashboard", "status", "mod"],
+  "types": "./types/index.d.ts"
+}
